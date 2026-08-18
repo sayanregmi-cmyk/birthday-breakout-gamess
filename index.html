@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Birthday Breakout Game 🎉</title>
+<style>
+  body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background: radial-gradient(circle at top, #ffb3c6, #590d22);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+
+  h1 {
+    font-size: 2.4rem;
+    margin-bottom: 10px;
+  }
+
+  #gameBox {
+    background: #1b1b2f;
+    padding: 20px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 500px;
+    text-align: center;
+    box-shadow: 0 0 10px rgba(255,255,255,0.2);
+  }
+
+  canvas {
+    background: #000;
+    border-radius: 10px;
+    margin-top: 10px;
+  }
+
+  #result {
+    margin-top: 20px;
+    font-size: 1.3rem;
+  }
+
+  #retryBtn {
+    margin-top: 15px;
+    padding: 10px 20px;
+    background: #ffc2d1;
+    border: none;
+    border-radius: 999px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #590d22;
+    display: none;
+  }
+
+  footer {
+    margin-top: 30px;
+    opacity: 0.8;
+  }
+</style>
+</head>
+<body>
+
+<h1>Birthday Breakout Game 🎉</h1>
+<p>Break all the blocks to unlock your birthday surprise!</p>
+
+<div id="gameBox">
+  <canvas id="gameCanvas" width="400" height="500"></canvas>
+  <div id="result"></div>
+  <button id="retryBtn">Play Again</button>
+</div>
+
+<footer>Made with love by Sayan 💖</footer>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const resultDiv = document.getElementById("result");
+const retryBtn = document.getElementById("retryBtn");
+
+let ball, paddle, bricks, dx, dy, gameOver;
+
+function resetGame() {
+  ball = { x: canvas.width/2, y: canvas.height-50, radius: 10 };
+  paddle = { width: 80, height: 10, x: canvas.width/2 - 40, y: canvas.height - 30 };
+  dx = 3;
+  dy = -3;
+  gameOver = false;
+
+  bricks = [];
+  const rows = 5;
+  const cols = 6;
+  const brickWidth = 60;
+  const brickHeight = 20;
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      bricks.push({
+        x: c * (brickWidth + 5) + 20,
+        y: r * (brickHeight + 5) + 40,
+        width: brickWidth,
+        height: brickHeight,
+        hit: false
+      });
+    }
+  }
+
+  resultDiv.innerHTML = "";
+  retryBtn.style.display = "none";
+
+  requestAnimationFrame(gameLoop);
+}
+
+document.addEventListener("mousemove", (e) => {
+  const rect = canvas.getBoundingClientRect();
+  paddle.x = e.clientX - rect.left - paddle.width/2;
+});
+
+function drawBall() {
+  ctx.beginPath();
+  ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI*2);
+  ctx.fillStyle = "#ffb3c6";
+  ctx.fill();
+}
+
+function drawPaddle() {
+  ctx.fillStyle = "#ffc2d1";
+  ctx.fillRect(paddle.x, paddle.y, paddle.width, paddle.height);
+}
+
+function drawBricks() {
+  for (let b of bricks) {
+    if (!b.hit) {
+      ctx.fillStyle = "#ff4d6d";
+      ctx.fillRect(b.x, b.y, b.width, b.height);
+    }
+  }
+}
+
+function gameLoop() {
+  if (gameOver) return;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  drawBall();
+  drawPaddle();
+  drawBricks();
+
+  ball.x += dx;
+  ball.y += dy;
+
+  if (ball.x + ball.radius > canvas.width || ball.x - ball.radius < 0) dx = -dx;
+  if (ball.y - ball.radius < 0) dy = -dy;
+
+  if (
+    ball.x > paddle.x &&
+    ball.x < paddle.x + paddle.width &&
+    ball.y + ball.radius > paddle.y
+  ) {
+    dy = -dy;
+  }
+
+  if (ball.y - ball.radius > canvas.height) {
+    endGame(false);
+    return;
+  }
+
+  for (let b of bricks) {
+    if (!b.hit) {
+      if (
+        ball.x > b.x &&
+        ball.x < b.x + b.width &&
+        ball.y - ball.radius < b.y + b.height &&
+        ball.y + ball.radius > b.y
+      ) {
+        dy = -dy;
+        b.hit = true;
+      }
+    }
+  }
+
+  if (bricks.every(b => b.hit)) {
+    endGame(true);
+    return;
+  }
+
+  requestAnimationFrame(gameLoop);
+}
+
+function endGame(won) {
+  gameOver = true;
+
+  if (won) {
+    resultDiv.innerHTML = `
+      You beat the game! 🎉<br><br>
+      <a href="https://sayanregmi-cmyk.github.io/birthday-breakout-games/"
+         target="_blank"
+         style="color:#ffb3c6; font-weight:bold;">
+         Click here for your surprise website 🎁
+      </a>
+    `;
+  } else {
+    resultDiv.innerHTML = `
+      You lost! 😵<br><br>
+      Try again to unlock your birthday surprise! ✨
+    `;
+  }
+
+  retryBtn.style.display = "block";
+}
+
+retryBtn.addEventListener("click", resetGame);
+
+resetGame();
+</script>
+
+</body>
+</html>
